@@ -1,12 +1,29 @@
-console.log("Hello World");
 function sum(a, b) {
     return a + b;
 }
-console.log(sum(1, 2));
+const resultSum = sum(1, 2);
+console.log(resultSum);
 
 function area(a, b) {
     return a * b;
 
 }
+console.log(area(4, 5));
+function greet(name) {
+    return `Hello ${name}`;
+}
+console.log(greet("Vũ"));
+function isGreaterThan10(a) {
+    if (a > 10) {
+        return true;
+    }
+    if (a < 10) {
+        return false;
+    }
+    return a;
+}
+console.log(isGreaterThan10(15));
+console.log(isGreaterThan10(5));
+console.log(isGreaterThan10("hehe"));
 
-console.log(area(1, 2));
+
