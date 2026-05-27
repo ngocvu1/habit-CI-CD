@@ -27,8 +27,8 @@ function formatUser(users){
     let nameAge ;
     for(const u of users){
      nameAge =`${u.name} - ${u.age}`
+     console.log(nameAge)
     }
-    console.log(nameAge)
 
 }
 formatUser(user);
