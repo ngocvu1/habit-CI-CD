@@ -1,5 +1,7 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { AppService } from './app.service';
+import createUserDto from './createUser.dto';
+import { ApiResponse } from '@nestjs/swagger';
 
 @Controller()
 export class AppController {
@@ -15,8 +17,11 @@ export class AppController {
     return this.appService.getUser(id);
   }
   @Post()
-  createUser(@Body() data: { name: string; age: number }): any {
-    return this.appService.createUser(data);
+  @ApiResponse({
+    status: 400,
+  })
+  createUser(@Body() data: createUserDto): any {
+    return this.appService.createUser(data.name, data.age);
   }
   @Get('user')
   getAllUser(): any {

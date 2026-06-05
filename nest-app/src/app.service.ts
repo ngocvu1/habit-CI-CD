@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { dataUser } from './data.util';
 import { UserService } from './user.service';
 
 @Injectable()
@@ -17,14 +16,14 @@ export class AppService {
       return { error: 'User not found' };
     }
   }
-  createUser(data: { name: string; age: number }): any {
+  createUser(name: string, age: number): any {
     const length = this.userService.users.length;
     const usersMax = this.userService.users[length - 1];
     const idH = usersMax?.id + 1;
     const newUser = this.userService.users.push({
       id: idH,
-      name: data.name,
-      age: data.age,
+      name: name,
+      age: age,
     });
     return this.userService.users[newUser - 1];
   }
