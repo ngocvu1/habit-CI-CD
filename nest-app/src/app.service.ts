@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { UserService } from './user.service';
+import updateUser from './update-user.dto';
 
 @Injectable()
 export class AppService {
-  constructor(private readonly userService: UserService) {}
+  constructor(private readonly userService: UserService) { }
   getHello(): string {
     return 'Hello World!';
   }
@@ -29,5 +30,34 @@ export class AppService {
   }
   getAllUser(): any {
     return this.userService.users;
+  }
+
+  async updateUserById(id: number, data: updateUser) {
+    const user = await this.userService.users.find(u => u.id == id);
+    if (user) {
+      if (data.name) {
+        user.name = data.name || '';
+      }
+      if (data.age) {
+        user.age = data.age || 0;
+      }
+
+      return await this.userService.users;
+    } else {
+      return { "error": "User not found" }
+    }
+
+  }
+
+  async deleteUserById(id: number) {
+    const users = await this.userService.users;
+    const userIndex = users.findIndex((u) => u.id == id);
+
+    if (userIndex !== -1) {
+      users.splice(userIndex, 1);
+      return users;
+    } else {
+      return { "error": "User not found" }
+    }
   }
 }
