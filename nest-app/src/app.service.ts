@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { UserService } from './user.service';
+import { dataService } from './user.service';
 import updateUser from './update-user.dto';
 
 @Injectable()
 export class AppService {
-  constructor(private readonly userService: UserService) { }
+  constructor(private readonly userService: dataService) { }
   getHello(): string {
     return 'Hello World!';
   }

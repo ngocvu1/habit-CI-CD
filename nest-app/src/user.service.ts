@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class UserService {
+export class dataService {
   users = [
     { id: 1, name: 'vu1', age: 23 },
     { id: 2, name: 'vu2', age: 18 },
