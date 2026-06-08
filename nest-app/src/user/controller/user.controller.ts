@@ -1,38 +1,40 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
-import createUserDto from 'src/createUser.dto';
-import { UserService } from './user.service';
-import updateUser from 'src/update-user.dto';
+import createUserDto from 'src/user/dto/createUser.dto';
+import { UserService } from '../service/user.service';
+import updateUser from 'src/user/dto/update-user.dto';
+import queryUserDto from '../dto/query-user.dto';
 
 @Controller('user')
 export class UserController {
     constructor(private readonly userService: UserService) { }
+    @Get()
+    getAllUser(@Query() queryData: queryUserDto): any {
+        return this.userService.getAllUser(queryData);
+    }
 
     @Get('/:id')
     getUser(@Param('id') id: number): any {
-        return this.userService.getUser(id);
+        return this.userService.getUserById(id);
     }
+
     @Post()
     @ApiResponse({
         status: 400,
     })
-    createUser(@Body() data: createUserDto): any {
+    create(@Body() data: createUserDto): any {
         return this.userService.createUser(data.name, data.age);
-    }
-    @Get()
-    getAllUser(): any {
-        return this.userService.getAllUser();
     }
 
     @Patch('/update/:id')
-    updateUser(
+    update(
         @Body() data: updateUser,
         @Param('id') id: number): any {
         return this.userService.updateUserById(id, data);
     }
 
     @Delete('delete/:id')
-    deleteUser(
+    delete(
         @Param('id') id: number
     ): any {
         return this.userService.deleteUserById(id);

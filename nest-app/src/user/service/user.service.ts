@@ -1,14 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import updateUserDto from 'src/update-user.dto';
-import { dataService } from 'src/user.service';
+import updateUserDto from 'src/user/dto/update-user.dto';
+import { dataService } from 'src/user/service/data.service';
+import queryUserDto from '../dto/query-user.dto';
 
 @Injectable()
 export class UserService {
-    constructor(private readonly userService: dataService) { }
-
-
-    getUser(id: number): any {
-        const userByid = this.userService.users.find((u) => u.id == id);
+    constructor(private readonly dataService: dataService) { }
+    getUserById(id: number): any {
+        const userByid = this.dataService.users.find((u) => u.id == id);
         if (userByid) {
             return userByid;
         } else {
@@ -16,22 +15,26 @@ export class UserService {
         }
     }
     createUser(name: string, age: number): any {
-        const length = this.userService.users.length;
-        const usersMax = this.userService.users[length - 1];
+        const length = this.dataService.users.length;
+        const usersMax = this.dataService.users[length - 1];
         const idH = usersMax?.id + 1;
-        const newUser = this.userService.users.push({
+        const newUser = this.dataService.users.push({
             id: idH,
             name: name,
             age: age,
         });
-        return this.userService.users[newUser - 1];
+        return this.dataService.users[newUser - 1];
     }
-    getAllUser(): any {
-        return this.userService.users;
+    async getAllUser(queryData: queryUserDto): Promise<any> {
+        const users = await this.dataService.users;
+        const newUsers = users.filter((u) => u.name === queryData.name && u.age > queryData.age);
+        console.log(newUsers);
+
+        return newUsers;
     }
 
     async updateUserById(id: number, data: updateUserDto) {
-        const user = await this.userService.users.find(u => u.id == id);
+        const user = await this.dataService.users.find(u => u.id == id);
         if (user) {
             if (data.name) {
                 user.name = data.name || '';
@@ -40,7 +43,7 @@ export class UserService {
                 user.age = data.age || 0;
             }
 
-            return await this.userService.users;
+            return await this.dataService.users;
         } else {
             return { "error": "User not found" }
         }
@@ -48,7 +51,7 @@ export class UserService {
     }
 
     async deleteUserById(id: number) {
-        const users = await this.userService.users;
+        const users = await this.dataService.users;
         const userIndex = users.findIndex((u) => u.id == id);
 
         if (userIndex !== -1) {

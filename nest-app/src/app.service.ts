@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { dataService } from './user.service';
-import updateUser from './update-user.dto';
+import { dataService } from './user/service/data.service';
+import updateUser from './user/dto/update-user.dto';
 
 @Injectable()
 export class AppService {

@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { AppService } from './app.service';
-import createUserDto from './createUser.dto';
+import createUserDto from './user/dto/createUser.dto';
 import { ApiResponse } from '@nestjs/swagger';
-import updateUser from './update-user.dto';
+import updateUser from './user/dto/update-user.dto';
 
 @Controller()
 export class AppController {
@@ -24,10 +24,10 @@ export class AppController {
   createUser(@Body() data: createUserDto): any {
     return this.appService.createUser(data.name, data.age);
   }
-  @Get('user')
-  getAllUser(): any {
-    return this.appService.getAllUser();
-  }
+  // @Get('user')
+  // getAllUser(): any {
+  //   return this.appService.getAllUser();
+  // }
 
   @Patch('/update/:id')
   updateUser(
