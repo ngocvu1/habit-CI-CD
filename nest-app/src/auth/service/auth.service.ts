@@ -3,10 +3,14 @@ import loginDto from '../dto/login.dto';
 import { dataService } from 'src/user/service/data.service';
 import registerDto from '../dto/register.dto';
 import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly dataService: dataService) {}
+  constructor(
+    private readonly dataService: dataService,
+    private readonly jwtService: JwtService,
+  ) {}
 
   async registerUser(data: registerDto): Promise<any> {
     const users = this.dataService.users;
@@ -35,9 +39,13 @@ export class AuthService {
     }
     const passwordHash = userCheck.password;
     const passwordCheck = await bcrypt.compare(data.password, passwordHash);
+    const payload = { username: userCheck.username, sub: userCheck.id };
     if (!passwordCheck) {
       return { error: 'sai mật khẩu rồi con lợn béo này' };
     }
-    return { message: 'Login success' };
+    return {
+      access_token: this.jwtService.sign(payload),
+      message: 'Login success',
+    };
   }
 }
