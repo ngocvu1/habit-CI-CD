@@ -5,60 +5,63 @@ import queryUserDto from '../dto/query-user.dto';
 
 @Injectable()
 export class UserService {
-    constructor(private readonly dataService: dataService) { }
-    getUserById(id: number): any {
-        const userByid = this.dataService.users.find((u) => u.id == id);
-        if (userByid) {
-            return userByid;
-        } else {
-            return { error: 'User not found' };
-        }
+  constructor(private readonly dataService: dataService) {}
+  getUserById(id: number): any {
+    const userByid = this.dataService.users.find((u) => u.id == id);
+    if (userByid) {
+      return userByid;
+    } else {
+      return { error: 'User not found' };
     }
-    createUser(name: string, age: number): any {
-        const length = this.dataService.users.length;
-        const usersMax = this.dataService.users[length - 1];
-        const idH = usersMax?.id + 1;
-        const newUser = this.dataService.users.push({
-            id: idH,
-            name: name,
-            age: age,
-        });
-        return this.dataService.users[newUser - 1];
+  }
+  createUser(name: string, age: number): any {
+    const length = this.dataService.users.length;
+    const usersMax = this.dataService.users[length - 1];
+    const idH = usersMax?.id + 1;
+    const newUser = this.dataService.users.push({
+      id: idH,
+      name: name,
+      age: age,
+    });
+    return this.dataService.users[newUser - 1];
+  }
+  getAllUser(queryData: queryUserDto): any {
+    const users = this.dataService.users;
+    if (queryData.name || queryData.age) {
+      const age = queryData?.age ?? 0;
+      const newUsers = users.filter(
+        (u) => u.name === queryData.name && u.age > age,
+      );
+      return newUsers;
     }
-    async getAllUser(queryData: queryUserDto): Promise<any> {
-        const users = await this.dataService.users;
-        const newUsers = users.filter((u) => u.name === queryData.name && u.age > queryData.age);
-        console.log(newUsers);
+    return users;
+  }
 
-        return newUsers;
+  updateUserById(id: number, data: updateUserDto): any {
+    const user = this.dataService.users.find((u) => u.id == id);
+    if (user) {
+      if (data.name) {
+        user.name = data.name || '';
+      }
+      if (data.age) {
+        user.age = data.age || 0;
+      }
+
+      return this.dataService.users;
+    } else {
+      return { error: 'User not found' };
     }
+  }
 
-    async updateUserById(id: number, data: updateUserDto) {
-        const user = await this.dataService.users.find(u => u.id == id);
-        if (user) {
-            if (data.name) {
-                user.name = data.name || '';
-            }
-            if (data.age) {
-                user.age = data.age || 0;
-            }
+  deleteUserById(id: number) {
+    const users = this.dataService.users;
+    const userIndex = users.findIndex((u) => u.id == id);
 
-            return await this.dataService.users;
-        } else {
-            return { "error": "User not found" }
-        }
-
+    if (userIndex !== -1) {
+      users.splice(userIndex, 1);
+      return users;
+    } else {
+      return { error: 'User not found' };
     }
-
-    async deleteUserById(id: number) {
-        const users = await this.dataService.users;
-        const userIndex = users.findIndex((u) => u.id == id);
-
-        if (userIndex !== -1) {
-            users.splice(userIndex, 1);
-            return users;
-        } else {
-            return { "error": "User not found" }
-        }
-    }
+  }
 }

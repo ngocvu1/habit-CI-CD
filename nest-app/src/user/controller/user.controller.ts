@@ -1,42 +1,51 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 import createUserDto from 'src/user/dto/createUser.dto';
 import { UserService } from '../service/user.service';
 import updateUser from 'src/user/dto/update-user.dto';
 import queryUserDto from '../dto/query-user.dto';
+import { AuthGuard } from 'src/auth/auth.guard';
 
 @Controller('user')
 export class UserController {
-    constructor(private readonly userService: UserService) { }
-    @Get()
-    getAllUser(@Query() queryData: queryUserDto): any {
-        return this.userService.getAllUser(queryData);
-    }
+  constructor(private readonly userService: UserService) {}
 
-    @Get('/:id')
-    getUser(@Param('id') id: number): any {
-        return this.userService.getUserById(id);
-    }
+  @UseGuards(AuthGuard)
+  @Get()
+  getAllUser(@Query() queryData: queryUserDto): any {
+    return this.userService.getAllUser(queryData);
+  }
 
-    @Post()
-    @ApiResponse({
-        status: 400,
-    })
-    create(@Body() data: createUserDto): any {
-        return this.userService.createUser(data.name, data.age);
-    }
+  @Get('/:id')
+  getUser(@Param('id') id: number): any {
+    return this.userService.getUserById(id);
+  }
 
-    @Patch('/update/:id')
-    update(
-        @Body() data: updateUser,
-        @Param('id') id: number): any {
-        return this.userService.updateUserById(id, data);
-    }
+  @Post()
+  @ApiResponse({
+    status: 400,
+  })
+  create(@Body() data: createUserDto): any {
+    return this.userService.createUser(data.name, data.age);
+  }
 
-    @Delete('delete/:id')
-    delete(
-        @Param('id') id: number
-    ): any {
-        return this.userService.deleteUserById(id);
-    }
+  @Patch('/update/:id')
+  update(@Body() data: updateUser, @Param('id') id: number): any {
+    return this.userService.updateUserById(id, data);
+  }
+
+  @Delete('delete/:id')
+  delete(@Param('id') id: number): any {
+    return this.userService.deleteUserById(id);
+  }
 }
