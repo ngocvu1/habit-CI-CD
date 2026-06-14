@@ -1,17 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import updateUserDto from 'src/user/dto/update-user.dto';
 import { dataService } from 'src/user/service/data.service';
 import queryUserDto from '../dto/query-user.dto';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly dataService: dataService) {}
+  constructor(private readonly dataService: dataService) { }
   getUserById(id: number): any {
     const userByid = this.dataService.users.find((u) => u.id == id);
-    if (userByid) {
-      return userByid;
+    if (!userByid) {
+      throw new NotFoundException('user not found');
     } else {
-      return { error: 'User not found' };
+      return userByid;
+
     }
   }
   createUser(name: string, age: number): any {
@@ -39,7 +40,9 @@ export class UserService {
 
   updateUserById(id: number, data: updateUserDto): any {
     const user = this.dataService.users.find((u) => u.id == id);
-    if (user) {
+    if (!user) {
+      throw new NotFoundException('user not found')
+    } else {
       if (data.name) {
         user.name = data.name || '';
       }
@@ -48,8 +51,6 @@ export class UserService {
       }
 
       return this.dataService.users;
-    } else {
-      return { error: 'User not found' };
     }
   }
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import loginDto from '../dto/login.dto';
 import { dataService } from 'src/user/service/data.service';
 import registerDto from '../dto/register.dto';
@@ -10,14 +10,14 @@ export class AuthService {
   constructor(
     private readonly dataService: dataService,
     private readonly jwtService: JwtService,
-  ) {}
+  ) { }
 
   async registerUser(data: registerDto): Promise<any> {
     const users = this.dataService.users;
     const idH = users[users.length - 1]?.id;
     const usernameCheck = users.find((u) => u.username == data.username);
     if (usernameCheck) {
-      return { error: 'User đã tồn tại' };
+      throw new NotFoundException('user not found')
     }
     const key = 7;
     const hashPassword = await bcrypt.hash(data.password, key);
@@ -35,13 +35,13 @@ export class AuthService {
     const users = this.dataService.users;
     const userCheck = users.find((u) => u.username === data.username);
     if (!userCheck?.username) {
-      return { error: 'sai tài khoản rồi con lợn này ' };
+      throw new NotFoundException('sai tài khoản rồi con lợn này ')
     }
     const passwordHash = userCheck.password;
     const passwordCheck = await bcrypt.compare(data.password, passwordHash);
     const payload = { username: userCheck.username, sub: userCheck.id };
     if (!passwordCheck) {
-      return { error: 'sai mật khẩu rồi con lợn béo này' };
+      throw new NotFoundException('sai mk rồi con lợn này ')
     }
     return {
       access_token: this.jwtService.sign(payload),

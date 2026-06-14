@@ -17,10 +17,10 @@ import queryUserDto from '../dto/query-user.dto';
 import { AuthGuard } from 'src/auth/auth.guard';
 
 @Controller('user')
+@UseGuards(AuthGuard)
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
-  @UseGuards(AuthGuard)
   @Get()
   getAllUser(@Query() queryData: queryUserDto): any {
     return this.userService.getAllUser(queryData);
