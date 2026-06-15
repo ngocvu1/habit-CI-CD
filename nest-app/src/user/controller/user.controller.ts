@@ -8,6 +8,7 @@ import {
   Post,
   Query,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 import createUserDto from 'src/user/dto/createUser.dto';
@@ -15,11 +16,13 @@ import { UserService } from '../service/user.service';
 import updateUser from 'src/user/dto/update-user.dto';
 import queryUserDto from '../dto/query-user.dto';
 import { AuthGuard } from 'src/auth/auth.guard';
+import { TransformInterceptor } from 'src/transform/transform.interceptor';
 
 @Controller('user')
 @UseGuards(AuthGuard)
+@UseInterceptors(TransformInterceptor)
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(private readonly userService: UserService) { }
 
   @Get()
   getAllUser(@Query() queryData: queryUserDto): any {
