@@ -9,7 +9,7 @@ import { Request } from 'express';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private readonly jwtSevice: JwtService) {}
+  constructor(private readonly jwtSevice: JwtService) { }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
@@ -18,7 +18,7 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
     try {
-      const payload = await this.jwtSevice.verify(token);
+      const payload = await this.jwtSevice.verifyAsync(token);
       request['user'] = payload;
     } catch {
       throw new UnauthorizedException();

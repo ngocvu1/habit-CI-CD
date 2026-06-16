@@ -4,12 +4,14 @@ import { dataService } from 'src/user/service/data.service';
 import registerDto from '../dto/register.dto';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly dataService: dataService,
     private readonly jwtService: JwtService,
+    private readonly configService: ConfigService
   ) { }
 
   async registerUser(data: registerDto): Promise<any> {
@@ -19,7 +21,8 @@ export class AuthService {
     if (usernameCheck) {
       throw new NotFoundException('user not found')
     }
-    const key = 7;
+    const key = Number(this.configService.get<string>('KEY') || 10);
+
     const hashPassword = await bcrypt.hash(data.password, key);
     users.push({
       id: idH,

@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -30,7 +31,7 @@ export class UserController {
   }
 
   @Get('/:id')
-  getUser(@Param('id') id: number): any {
+  getUser(@Param('id', ParseIntPipe) id: number): any {
     return this.userService.getUserById(id);
   }
 
