@@ -5,9 +5,12 @@ import { dataService } from 'src/user/service/data.service';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Account } from './entities/account.entity';
 
 @Module({
   imports: [
+    TypeOrmModule.forFeature([Account]),
     PassportModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],

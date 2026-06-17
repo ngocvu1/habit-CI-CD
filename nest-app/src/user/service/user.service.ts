@@ -3,11 +3,16 @@ import updateUserDto from 'src/user/dto/update-user.dto';
 import { dataService } from 'src/user/service/data.service';
 import queryUserDto from '../dto/query-user.dto';
 import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import { User } from '../entity/user.entity';
+import { Repository } from 'typeorm';
+import createUserDto from '../dto/createUser.dto';
 
 @Injectable()
 export class UserService {
   constructor(private readonly dataService: dataService,
-    private readonly configService: ConfigService
+    @InjectRepository(User)
+    private userRepo: Repository<User>,
   ) { }
   getUserById(id: number): any {
     const userByid = this.dataService.users.find((u) => u.id == id);
@@ -17,16 +22,20 @@ export class UserService {
       return userByid;
     }
   }
-  createUser(name: string, age: number): any {
-    const length = this.dataService.users.length;
-    const usersMax = this.dataService.users[length - 1];
-    const idH = usersMax?.id + 1;
-    const newUser = this.dataService.users.push({
-      id: idH,
-      name: name,
-      age: age,
-    });
-    return this.dataService.users[newUser - 1];
+  // createUser(name: string, age: number): any {
+  //   const length = this.dataService.users.length;
+  //   const usersMax = this.dataService.users[length - 1];
+  //   const idH = usersMax?.id + 1;
+  //   const newUser = this.dataService.users.push({
+  //     id: idH,
+  //     name: name,
+  //     age: age,
+  //   });
+  //   return this.dataService.users[newUser - 1];
+  // }
+  async createUser(data: createUserDto): Promise<any> {
+    return await this.userRepo.save(data);
+
   }
   getAllUser(queryData: queryUserDto): any {
     const users = this.dataService.users;

@@ -20,7 +20,7 @@ import { AuthGuard } from 'src/auth/auth.guard';
 import { TransformInterceptor } from 'src/transform/transform.interceptor';
 
 @Controller('user')
-@UseGuards(AuthGuard)
+// @UseGuards(AuthGuard)
 @UseInterceptors(TransformInterceptor)
 export class UserController {
   constructor(private readonly userService: UserService) { }
@@ -40,7 +40,7 @@ export class UserController {
     status: 400,
   })
   create(@Body() data: createUserDto): any {
-    return this.userService.createUser(data.name, data.age);
+    return this.userService.createUser(data);
   }
 
   @Patch('/update/:id')
