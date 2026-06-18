@@ -1,22 +1,34 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { AuthController } from './controller/auth.controller';
 import { AuthService } from './service/auth.service';
 import { dataService } from 'src/user/service/data.service';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { jwtConStants } from './constants';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { UserService } from 'src/user/service/user.service';
+import { UserModule } from 'src/user/user.module';
 
 @Module({
   imports: [
+    forwardRef(() => UserModule),
     PassportModule,
-    JwtModule.register({
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
       global: true,
-      secret: jwtConStants.secret,
-      signOptions: { expiresIn: '1h' },
+      useFactory: async (configService: ConfigService) => ({
+        secret: configService.get<string>('JWT_ACCESS'),
+        signOptions: { expiresIn: '24h' },
+      }),
+      inject: [ConfigService],
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, dataService],
+  providers: [
+    AuthService,
+    dataService,
+    ConfigService,
+    UserService,
+  ],
   exports: [AuthService],
 })
-export class AuthModule {}
+export class AuthModule { }
