@@ -5,12 +5,14 @@ import { dataService } from 'src/user/service/data.service';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './entity/user.entity';
+import { UserRepsitory } from './repository/user.repository';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User])
   ],
   controllers: [UserController],
-  providers: [UserService, dataService, ConfigService],
+  providers: [UserService, dataService, ConfigService, UserRepsitory],
+  exports: [UserService, UserRepsitory]
 })
 export class UserModule { }

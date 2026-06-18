@@ -4,7 +4,7 @@ import { IsNumber, IsOptional, IsString } from 'class-validator';
 export default class queryUserDto {
   @IsOptional()
   @IsString()
-  name?: string;
+  fullname?: string;
 
   @IsNumber()
   @IsOptional()

@@ -1,14 +1,21 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
 
-@Entity()
+@Entity('user')
 export class User {
-    @PrimaryGeneratedColumn()
-    id: number;
+    @PrimaryGeneratedColumn('uuid')
+    id: string;
 
     @Column()
-    name: string;
+    fullname: string;
 
     @Column()
     age: number;
+
+    @Column()
+    username: string;
+
+    @Column()
+    password: string;
+
 
 }

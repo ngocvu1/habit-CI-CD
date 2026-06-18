@@ -11,8 +11,6 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { ApiResponse } from '@nestjs/swagger';
-import createUserDto from 'src/user/dto/createUser.dto';
 import { UserService } from '../service/user.service';
 import updateUser from 'src/user/dto/update-user.dto';
 import queryUserDto from '../dto/query-user.dto';
@@ -20,7 +18,7 @@ import { AuthGuard } from 'src/auth/auth.guard';
 import { TransformInterceptor } from 'src/transform/transform.interceptor';
 
 @Controller('user')
-// @UseGuards(AuthGuard)
+@UseGuards(AuthGuard)
 @UseInterceptors(TransformInterceptor)
 export class UserController {
   constructor(private readonly userService: UserService) { }
@@ -31,16 +29,8 @@ export class UserController {
   }
 
   @Get('/:id')
-  getUser(@Param('id', ParseIntPipe) id: number): any {
+  getUser(@Param('id') id: string): any {
     return this.userService.getUserById(id);
-  }
-
-  @Post()
-  @ApiResponse({
-    status: 400,
-  })
-  create(@Body() data: createUserDto): any {
-    return this.userService.createUser(data);
   }
 
   @Patch('/update/:id')
