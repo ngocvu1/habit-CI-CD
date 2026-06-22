@@ -42,7 +42,7 @@ export class AuthService {
     }
 
     const passwordCheck = await bcrypt.compare(data.password, user.password);
-    const payload = { username: user.username, sub: user.id };
+    const payload = { username: user.username, id: user.id };
     if (!passwordCheck) {
       throw new NotFoundException('sai mk rồi con lợn này ')
     }
