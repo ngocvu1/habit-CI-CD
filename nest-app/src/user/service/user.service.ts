@@ -1,13 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import updateUserDto from 'src/user/dto/update-user.dto';
-import { dataService } from 'src/user/service/data.service';
 import queryUserDto from '../dto/query-user.dto';
 import { UserRepsitory } from '../repository/user.repository';
 import registerDto from 'src/auth/dto/register.dto';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly dataService: dataService,
+  constructor(
     private userRepo: UserRepsitory,
   ) { }
 
@@ -37,31 +36,23 @@ export class UserService {
     return dataConvert;
   }
 
-  updateUserById(id: number, data: updateUserDto): any {
-    const user = this.dataService.users.find((u) => u.id == id);
+  async updateUserById(id: string, data: updateUserDto) {
+    const user = await this.userRepo.findUserById(id)
     if (!user) {
       throw new NotFoundException('user not found')
-    } else {
-      if (data.name) {
-        user.name = data.name || '';
-      }
-      if (data.age) {
-        user.age = data.age || 0;
-      }
-
-      return this.dataService.users;
     }
+    await this.userRepo.updateUserById(id, data);
+    const userUpdate = await this.userRepo.findUserById(id)
+
+    return userUpdate;
   }
 
-  deleteUserById(id: number) {
-    const users = this.dataService.users;
-    const userIndex = users.findIndex((u) => u.id == id);
-
-    if (userIndex !== -1) {
-      users.splice(userIndex, 1);
-      return users;
-    } else {
-      return { error: 'User not found' };
+  async deleteUserById(id: string) {
+    const user = await this.userRepo.findUserById(id);
+    if (!user) {
+      throw new NotFoundException('user not found')
     }
+
+    return await this.userRepo.deleteUserById(id);
   }
 }

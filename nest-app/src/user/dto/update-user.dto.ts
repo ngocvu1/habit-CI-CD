@@ -3,7 +3,7 @@ import { IsNumber, IsOptional, IsString } from 'class-validator';
 export default class updateUserDto {
   @IsOptional()
   @IsString()
-  name?: string;
+  fullname?: string;
 
   @IsOptional()
   @IsNumber()

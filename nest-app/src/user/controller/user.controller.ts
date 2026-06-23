@@ -16,6 +16,8 @@ import updateUser from 'src/user/dto/update-user.dto';
 import queryUserDto from '../dto/query-user.dto';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { TransformInterceptor } from 'src/transform/transform.interceptor';
+import { CurrentUser } from 'src/decorators/current-user.decorator';
+import { AuthenticatedAccount } from 'src/types/account.types';
 
 @Controller('user')
 @UseGuards(AuthGuard)
@@ -28,18 +30,24 @@ export class UserController {
     return this.userService.getAllUser(queryData);
   }
 
-  @Get('/:id')
-  getUser(@Param('id') id: string): any {
-    return this.userService.getUserById(id);
+  // @Get('/:id')
+  // getUser(@Param('id') id: string): any {
+  //   return this.userService.getUserById(id);
+  // }
+  @Get('/current-user')
+  getCurrentUser(@CurrentUser() account: AuthenticatedAccount) {
+    console.log(account.id);
+
+    return this.userService.getUserById(account.id);
   }
 
   @Patch('/update/:id')
-  update(@Body() data: updateUser, @Param('id') id: number): any {
+  update(@Body() data: updateUser, @Param('id') id: string) {
     return this.userService.updateUserById(id, data);
   }
 
   @Delete('delete/:id')
-  delete(@Param('id') id: number): any {
+  delete(@Param('id') id: string): any {
     return this.userService.deleteUserById(id);
   }
 }

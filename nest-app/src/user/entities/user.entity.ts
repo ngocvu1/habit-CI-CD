@@ -1,0 +1,32 @@
+import { Post } from "src/post/entities/post.entity";
+import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+
+@Entity('user')
+export class User {
+    @PrimaryGeneratedColumn('uuid')
+    id: string;
+
+    @Column()
+    fullname: string;
+
+    @Column()
+    age: number;
+
+    @Column()
+    username: string;
+
+    @Column()
+    password: string;
+
+    @Index()
+    @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+    createdAt!: Date;
+
+    @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+    updatedAt!: Date;
+
+    @OneToMany(() => Post, post => post.user)
+    posts: Post[];
+
+
+}

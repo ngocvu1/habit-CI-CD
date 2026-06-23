@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import { User } from "../entity/user.entity";
+import { User } from "../entities/user.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import registerDto from "src/auth/dto/register.dto";
-import { FindOneOptions } from "typeorm/browser";
 import queryUserDto from "../dto/query-user.dto";
+import updateUserDto from "../dto/update-user.dto";
 
 @Injectable()
 export class UserRepsitory {
@@ -29,7 +29,8 @@ export class UserRepsitory {
         console.log(id);
         return await this.userRepo.findOne({
             where: { id },
-            select: { 'fullname': true, 'age': true }
+            select: { 'id': true, 'fullname': true, 'age': true, 'posts': { id: true, title: true, content: true } },
+            relations: { posts: true },
         })
     }
     async findUserByFilter(
@@ -50,4 +51,12 @@ export class UserRepsitory {
         const items = await queryBuilder.getMany();
         return items;
     }
+
+    async updateUserById(id: string, data: updateUserDto) {
+        return this.userRepo.update(id, data)
+    }
+    async deleteUserById(id: string) {
+        return this.userRepo.delete(id);
+    }
+
 }
