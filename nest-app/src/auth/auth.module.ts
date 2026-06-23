@@ -1,7 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { AuthController } from './controller/auth.controller';
 import { AuthService } from './service/auth.service';
-import { dataService } from 'src/user/service/data.service';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -25,7 +24,6 @@ import { UserModule } from 'src/user/user.module';
   controllers: [AuthController],
   providers: [
     AuthService,
-    dataService,
     ConfigService,
     UserService,
   ],

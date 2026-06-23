@@ -3,7 +3,6 @@ import { User } from "../entities/user.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import registerDto from "src/auth/dto/register.dto";
-import { FindOneOptions } from "typeorm/browser";
 import queryUserDto from "../dto/query-user.dto";
 import updateUserDto from "../dto/update-user.dto";
 

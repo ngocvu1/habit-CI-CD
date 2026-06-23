@@ -1,13 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import updateUserDto from 'src/user/dto/update-user.dto';
-import { dataService } from 'src/user/service/data.service';
 import queryUserDto from '../dto/query-user.dto';
 import { UserRepsitory } from '../repository/user.repository';
 import registerDto from 'src/auth/dto/register.dto';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly dataService: dataService,
+  constructor(
     private userRepo: UserRepsitory,
   ) { }
 

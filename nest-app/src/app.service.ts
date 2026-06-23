@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { dataService } from './user/service/data.service';
 
 @Injectable()
 export class AppService {
-  constructor(private readonly userService: dataService) {}
+  constructor() {}
   getHello(): string {
     return 'Hello World!';
   }

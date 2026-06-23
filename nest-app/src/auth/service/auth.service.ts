@@ -1,6 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import loginDto from '../dto/login.dto';
-import { dataService } from 'src/user/service/data.service';
 import registerDto from '../dto/register.dto';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
@@ -10,7 +9,6 @@ import { UserService } from 'src/user/service/user.service';
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly dataService: dataService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly userService: UserService
