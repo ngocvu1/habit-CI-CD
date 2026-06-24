@@ -7,7 +7,7 @@ import queryUserDto from "../dto/query-user.dto";
 import updateUserDto from "../dto/update-user.dto";
 
 @Injectable()
-export class UserRepsitory {
+export class UserRepository {
     constructor(
         @InjectRepository(User)
         readonly userRepo: Repository<User>
@@ -26,7 +26,6 @@ export class UserRepsitory {
     async findUserById(
         id: string,
     ): Promise<User | null> {
-        console.log(id);
         return await this.userRepo.findOne({
             where: { id },
             select: { 'id': true, 'fullname': true, 'age': true, 'posts': { id: true, title: true, content: true } },

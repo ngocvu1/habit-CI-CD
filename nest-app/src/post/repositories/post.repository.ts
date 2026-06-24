@@ -11,8 +11,17 @@ export class PostRepository {
         readonly postRepo: Repository<Post>
     ) { }
 
-    async findPostByQuery(query:QueryPostDto){
-        
+    async findPostByQuery(query: QueryPostDto) {
+        const { title } = query;
+        const queryBuilder = this.postRepo.createQueryBuilder('p')
+        if (title) {
+            queryBuilder.andWhere('p.title = :title', { title })
+        }
+        return await queryBuilder.getMany();
     }
-
+    async findByUser(userId: string) {
+        return await this.postRepo.findBy({
+            userId: userId
+        })
+    }
 }
