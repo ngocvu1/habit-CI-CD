@@ -34,21 +34,37 @@ export class UserRepository {
     }
     async findUserByFilter(
         queryDto: queryUserDto
-    ) {
+    ): Promise<{
+        items: User[];
+        totalItems: number;
+    }> {
         const {
-
-            fullname,
-            age
+            page = 1,
+            limit = 10,
+            search,
+            age,
+            sortBy = 'createdAt',
+            sortOrder = 'DESC',
         } = queryDto;
 
         const queryBuilder = this.userRepo.createQueryBuilder('u')
 
-        if (fullname) {
-            queryBuilder.andWhere('u.fullname = :fullname', { fullname });
+        if (search) {
+            queryBuilder.andWhere('u.fullname = :search', { search });
         }
         if (age) queryBuilder.andWhere('u.age > :age ', { age });
-        const items = await queryBuilder.getMany();
-        return items;
+        const validSortFields = [
+            'createdAt',
+            'fullName',
+        ];
+        const sortField = validSortFields.includes(sortBy) ? sortBy : 'createdAt';
+        queryBuilder.orderBy(`u.${sortField}`, sortOrder);
+
+
+        const skip = (page - 1) * limit;
+        queryBuilder.skip(skip).take(limit);
+        const [[items, totalItems]] = await Promise.all([queryBuilder.getManyAndCount()]);
+        return { items, totalItems };
     }
 
     async updateUserById(id: string, data: updateUserDto) {

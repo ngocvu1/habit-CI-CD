@@ -25,15 +25,21 @@ export class UserService {
       return userByid;
     }
   }
-  async getAllUser(queryData: queryUserDto) {
-    const users = await this.userRepo.findUserByFilter(queryData);
-    const dataConvert = users.map((u) => ({
+  async getAllUser(queryDto: queryUserDto) {
+    const { items, totalItems } = await this.userRepo.findUserByFilter(queryDto);
+    const dataConvert = items.map((u) => ({
       id: u.id,
       fullname: u.fullname,
       age: u.age,
       username: u.username,
     }));
-    return dataConvert;
+    const meta = {
+      page: queryDto.page,
+      limit: queryDto.limit,
+      totalItems,
+      totalPages: Math.ceil(totalItems / (queryDto.limit || 10)),
+    }
+    return { items: dataConvert, meta };
   }
 
   async updateUserById(id: string, data: updateUserDto) {

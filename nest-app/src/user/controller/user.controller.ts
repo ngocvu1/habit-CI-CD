@@ -30,14 +30,13 @@ export class UserController {
     return this.userService.getAllUser(queryData);
   }
 
-  // @Get('/:id')
-  // getUser(@Param('id') id: string): any {
-  //   return this.userService.getUserById(id);
-  // }
-  @Get('/current-user')
-  getCurrentUser(@CurrentUser() account: AuthenticatedAccount) {
-    console.log(account.id);
+  @Get('/:id')
+  getUser(@Param('id') id: string): any {
+    return this.userService.getUserById(id);
+  }
 
+  @Get('/profile/aync')
+  getCurrentUser(@CurrentUser() account: AuthenticatedAccount) {
     return this.userService.getUserById(account.id);
   }
 
