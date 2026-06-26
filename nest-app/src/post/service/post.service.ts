@@ -24,8 +24,6 @@ export class PostService {
     }
 
     async getAllPost(quey: QueryPostDto) {
-        console.log("vux");
-
         return await this.postRepo.findPostByQuery(quey);
     }
     async getPostByUser(user: AuthenticatedAccount) {

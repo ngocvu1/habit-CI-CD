@@ -7,6 +7,7 @@ import { LoggerMiddleware } from './logger/logger.middleware';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PostModule } from './post/post.module';
+import { CommentModule } from './comment/comment.module';
 
 @Module({
   imports: [UserModule, AuthModule,
@@ -21,7 +22,8 @@ import { PostModule } from './post/post.module';
       autoLoadEntities: true,
       synchronize: true,
     }),
-    PostModule
+    PostModule,
+    CommentModule
   ],
   controllers: [AppController],
   providers: [AppService],

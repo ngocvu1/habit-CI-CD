@@ -1,5 +1,6 @@
+import { Comment } from "src/comment/entities/comment.entity";
 import { User } from "src/user/entities/user.entity";
-import { Column, CreateDateColumn, Entity, Index, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, Index, ManyToMany, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 @Entity('post')
 export class Post {
@@ -8,6 +9,7 @@ export class Post {
 
     @Column()
     userId: string;
+
     @Column()
     title!: string;
 
@@ -23,4 +25,7 @@ export class Post {
 
     @ManyToOne(() => User, user => user.posts)
     user: User;
+
+    @OneToMany(() => Comment, comment => comment.post)
+    comment: Comment[];
 }
