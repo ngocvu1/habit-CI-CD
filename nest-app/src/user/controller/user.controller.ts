@@ -45,8 +45,16 @@ export class UserController {
     return this.userService.updateUserById(id, data);
   }
 
-  @Delete('delete/:id')
+  @Post('/delete/:id')
   delete(@Param('id') id: string): any {
     return this.userService.deleteUserById(id);
+  }
+
+  @Post('/restore/:id')
+  restore(
+    @CurrentUser('id') userId: string,
+    @Param('id') id: string
+  ) {
+    return this.userService.restoreUserById(userId, id)
   }
 }

@@ -3,6 +3,7 @@ import updateUserDto from 'src/user/dto/update-user.dto';
 import queryUserDto from '../dto/query-user.dto';
 import { UserRepository } from '../repository/user.repository';
 import registerDto from 'src/auth/dto/register.dto';
+import { User } from '../entities/user.entity';
 
 @Injectable()
 export class UserService {
@@ -43,7 +44,7 @@ export class UserService {
   }
 
   async updateUserById(id: string, data: updateUserDto) {
-    const user = await this.userRepo.findUserById(id)
+    const user = await this.userRepo.findUserByIdCheck(id)
     if (!user) {
       throw new NotFoundException('user not found')
     }
@@ -54,11 +55,19 @@ export class UserService {
   }
 
   async deleteUserById(id: string) {
-    const user = await this.userRepo.findUserById(id);
+    const user = await this.userRepo.findUserByIdCheck(id);
     if (!user) {
       throw new NotFoundException('user not found')
     }
 
     return await this.userRepo.deleteUserById(id);
+  }
+
+  async restoreUserById(userId: string, id: string) {
+    const user = await this.userRepo.findUserByIdCheck(userId);
+    if (!user) {
+      throw new NotFoundException('user not found')
+    }
+    return await this.userRepo.restoreUserById(id);
   }
 }

@@ -7,6 +7,7 @@ import { AuthenticatedAccount } from 'src/types/account.types';
 import { PostRepository } from '../repositories/post.repository';
 import { QueryPostDto } from '../dto/query-post.dto';
 import { UserRepository } from 'src/user/repository/user.repository';
+import { UpdatePostDto } from '../dto/update-post.dto';
 
 @Injectable()
 export class PostService {
@@ -27,10 +28,27 @@ export class PostService {
         return await this.postRepo.findPostByQuery(quey);
     }
     async getPostByUser(user: AuthenticatedAccount) {
-        const userCheck = this.userRepo.findUserById(user.id);
+        const userCheck = await this.userRepo.findUserById(user.id);
         if (!userCheck) {
             throw new NotFoundException('user not found')
         }
         return await this.postRepo.findByUser(user.id);
+    }
+
+    async updatePostById(data: UpdatePostDto, userId: string, id: string) {
+        const userCheck = await this.userRepo.findUserByIdCheck(userId);
+        if (!userCheck) {
+            throw new NotFoundException('khong phai chinh chu xoa cai ? nha may a')
+        }
+        return await this.postRepo.updatePostById(data, id);
+    }
+
+
+    async deletePostById(userId: string, id: string) {
+        const userCheck = await this.userRepo.findUserByIdCheck(userId);
+        if (!userCheck) {
+            throw new NotFoundException('khong phai chinh chu xoa cai ? nha may a')
+        }
+        return await this.postRepo.deleteById(id);
     }
 }

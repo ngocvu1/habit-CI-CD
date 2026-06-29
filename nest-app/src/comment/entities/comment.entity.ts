@@ -1,6 +1,6 @@
 import { Post } from "src/post/entities/post.entity";
 import { User } from "src/user/entities/user.entity";
-import { Column, CreateDateColumn, Entity, Index, ManyToMany, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, Index, ManyToMany, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 @Entity('comment')
 export class Comment {
@@ -22,6 +22,9 @@ export class Comment {
 
     @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
     updatedAt!: Date;
+
+    @DeleteDateColumn({ name: 'deleted_at', type: 'timestamptz', nullable: true })
+    deletedAt?: Date | null;
 
     @ManyToOne(() => Post, post => post.comment)
     post: Post[];

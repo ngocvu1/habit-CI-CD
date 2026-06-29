@@ -31,4 +31,21 @@ export class CommentService {
         const commnet = await this.commentRepo.createComment(postId, userId, data);
         return commnet;
     }
+
+    async updateComment(userId: string, id: string, data: createCommentDto) {
+        const userCheck = await this.userRepo.findUserByIdCheck(userId);
+        if (!userCheck) {
+            throw new NotFoundException('user not found')
+        }
+
+        return await this.commentRepository.update(id, data)
+    }
+    async deleteComment(userId: string, id: string) {
+        const userCheck = await this.userRepo.findUserByIdCheck(userId);
+        if (!userCheck) {
+            throw new NotFoundException('user not found')
+        }
+
+        return await this.commentRepository.softDelete(id)
+    }
 }
