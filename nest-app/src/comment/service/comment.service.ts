@@ -37,15 +37,22 @@ export class CommentService {
         if (!userCheck) {
             throw new NotFoundException('user not found')
         }
-
-        return await this.commentRepository.update(id, data)
+        const commentCheck = await this.commentRepo.findCommnetById(id)
+        if (!commentCheck) {
+            throw new NotFoundException('comment not found')
+        }
+        return await this.commentRepo.updateCommentById(id, data)
     }
     async deleteComment(userId: string, id: string) {
         const userCheck = await this.userRepo.findUserByIdCheck(userId);
         if (!userCheck) {
             throw new NotFoundException('user not found')
         }
+        const commentCheck = await this.commentRepo.findCommnetById(id)
+        if (!commentCheck) {
+            throw new NotFoundException('comment not found')
+        }
 
-        return await this.commentRepository.softDelete(id)
+        return await this.commentRepo.deleteCommentById(id)
     }
 }

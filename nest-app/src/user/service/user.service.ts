@@ -3,12 +3,18 @@ import updateUserDto from 'src/user/dto/update-user.dto';
 import queryUserDto from '../dto/query-user.dto';
 import { UserRepository } from '../repository/user.repository';
 import registerDto from 'src/auth/dto/register.dto';
+import { DataSource } from 'typeorm';
 import { User } from '../entities/user.entity';
+import { Post } from 'src/post/entities/post.entity';
+import { Comment } from 'src/comment/entities/comment.entity';
 
 @Injectable()
 export class UserService {
   constructor(
-    private userRepo: UserRepository,
+    private readonly userRepo: UserRepository,
+    private readonly dataSource: DataSource,
+    // private readonly postRepo: PostRepository,
+    // private readonly commentRepo: CommentRepository
   ) { }
 
   async createUser(data: registerDto): Promise<any> {
@@ -60,14 +66,53 @@ export class UserService {
       throw new NotFoundException('user not found')
     }
 
-    return await this.userRepo.deleteUserById(id);
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      await queryRunner.manager.softDelete(User, { id });
+      await queryRunner.manager.softDelete(Post, { userId: id });
+      await queryRunner.manager.softDelete(Comment, { userId: id })
+
+      await queryRunner.commitTransaction();
+      await queryRunner.release();
+
+      return "thanh cong thi phai"
+    } catch (err) {
+      await queryRunner.rollbackTransaction();
+      await queryRunner.release();
+      throw err;
+    }
+
   }
 
   async restoreUserById(userId: string, id: string) {
-    const user = await this.userRepo.findUserByIdCheck(userId);
+    const user = await this.userRepo.findUserByIdCheck(id);
     if (!user) {
       throw new NotFoundException('user not found')
     }
-    return await this.userRepo.restoreUserById(id);
+
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      await queryRunner.manager.update(User, id, {
+        deletedAt: null
+      });
+      await queryRunner.manager.update(Post, { userId: id }, {
+        deletedAt: null
+      });
+
+      await queryRunner.commitTransaction();
+      await queryRunner.release();
+
+      return "thanh cong thi phai"
+    } catch (err) {
+      await queryRunner.rollbackTransaction();
+      await queryRunner.release();
+      throw err;
+    }
   }
 }

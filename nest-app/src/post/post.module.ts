@@ -4,7 +4,7 @@ import { PostController } from './controller/post.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Post } from './entities/post.entity';
 import { PostRepository } from './repositories/post.repository';
-  import { UserModule } from 'src/user/user.module';
+import { UserModule } from 'src/user/user.module';
 
 @Module({
   imports: [
@@ -13,6 +13,6 @@ import { PostRepository } from './repositories/post.repository';
   ],
   providers: [PostService, PostRepository],
   controllers: [PostController],
-  exports: [PostService, TypeOrmModule]
+  exports: [PostService, TypeOrmModule, PostRepository]
 })
 export class PostModule { }
