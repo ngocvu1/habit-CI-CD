@@ -4,11 +4,11 @@ export class CreatePostDto {
     @IsString()
     @IsNotEmpty()
     @IsOptional()
-    title?: string;
+    title!: string;
 
     @IsString()
     @IsNotEmpty()
     @IsOptional()
-    content?: string;
+    content!: string;
 
 }

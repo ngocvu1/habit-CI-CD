@@ -16,7 +16,7 @@ import { UserModule } from 'src/user/user.module';
       global: true,
       useFactory: async (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_ACCESS'),
-        signOptions: { expiresIn: '24h' },
+        signOptions: { expiresIn: '7d' },
       }),
       inject: [ConfigService],
     }),

@@ -30,14 +30,13 @@ export class UserController {
     return this.userService.getAllUser(queryData);
   }
 
-  // @Get('/:id')
-  // getUser(@Param('id') id: string): any {
-  //   return this.userService.getUserById(id);
-  // }
-  @Get('/current-user')
-  getCurrentUser(@CurrentUser() account: AuthenticatedAccount) {
-    console.log(account.id);
+  @Get('/:id')
+  getUser(@Param('id') id: string): any {
+    return this.userService.getUserById(id);
+  }
 
+  @Get('/profile/aync')
+  getCurrentUser(@CurrentUser() account: AuthenticatedAccount) {
     return this.userService.getUserById(account.id);
   }
 
@@ -46,8 +45,16 @@ export class UserController {
     return this.userService.updateUserById(id, data);
   }
 
-  @Delete('delete/:id')
+  @Post('/delete/:id')
   delete(@Param('id') id: string): any {
     return this.userService.deleteUserById(id);
+  }
+
+  @Post('/restore/:id')
+  restore(
+    @CurrentUser('id') userId: string,
+    @Param('id') id: string
+  ) {
+    return this.userService.restoreUserById(userId, id)
   }
 }

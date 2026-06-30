@@ -1,13 +1,20 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import updateUserDto from 'src/user/dto/update-user.dto';
 import queryUserDto from '../dto/query-user.dto';
-import { UserRepsitory } from '../repository/user.repository';
+import { UserRepository } from '../repository/user.repository';
 import registerDto from 'src/auth/dto/register.dto';
+import { DataSource } from 'typeorm';
+import { User } from '../entities/user.entity';
+import { Post } from 'src/post/entities/post.entity';
+import { Comment } from 'src/comment/entities/comment.entity';
 
 @Injectable()
 export class UserService {
   constructor(
-    private userRepo: UserRepsitory,
+    private readonly userRepo: UserRepository,
+    private readonly dataSource: DataSource,
+    // private readonly postRepo: PostRepository,
+    // private readonly commentRepo: CommentRepository
   ) { }
 
   async createUser(data: registerDto): Promise<any> {
@@ -25,19 +32,25 @@ export class UserService {
       return userByid;
     }
   }
-  async getAllUser(queryData: queryUserDto) {
-    const users = await this.userRepo.findUserByFilter(queryData);
-    const dataConvert = users.map((u) => ({
+  async getAllUser(queryDto: queryUserDto) {
+    const { items, totalItems } = await this.userRepo.findUserByFilter(queryDto);
+    const dataConvert = items.map((u) => ({
       id: u.id,
       fullname: u.fullname,
       age: u.age,
       username: u.username,
     }));
-    return dataConvert;
+    const meta = {
+      page: queryDto.page,
+      limit: queryDto.limit,
+      totalItems,
+      totalPages: Math.ceil(totalItems / (queryDto.limit || 10)),
+    }
+    return { items: dataConvert, meta };
   }
 
   async updateUserById(id: string, data: updateUserDto) {
-    const user = await this.userRepo.findUserById(id)
+    const user = await this.userRepo.findUserByIdCheck(id)
     if (!user) {
       throw new NotFoundException('user not found')
     }
@@ -48,11 +61,58 @@ export class UserService {
   }
 
   async deleteUserById(id: string) {
-    const user = await this.userRepo.findUserById(id);
+    const user = await this.userRepo.findUserByIdCheck(id);
     if (!user) {
       throw new NotFoundException('user not found')
     }
 
-    return await this.userRepo.deleteUserById(id);
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      await queryRunner.manager.softDelete(User, { id });
+      await queryRunner.manager.softDelete(Post, { userId: id });
+      await queryRunner.manager.softDelete(Comment, { userId: id })
+
+      await queryRunner.commitTransaction();
+      await queryRunner.release();
+
+      return "thanh cong thi phai"
+    } catch (err) {
+      await queryRunner.rollbackTransaction();
+      await queryRunner.release();
+      throw err;
+    }
+
+  }
+
+  async restoreUserById(userId: string, id: string) {
+    const user = await this.userRepo.findUserByIdCheck(id);
+    if (!user) {
+      throw new NotFoundException('user not found')
+    }
+
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      await queryRunner.manager.update(User, id, {
+        deletedAt: null
+      });
+      await queryRunner.manager.update(Post, { userId: id }, {
+        deletedAt: null
+      });
+
+      await queryRunner.commitTransaction();
+      await queryRunner.release();
+
+      return "thanh cong thi phai"
+    } catch (err) {
+      await queryRunner.rollbackTransaction();
+      await queryRunner.release();
+      throw err;
+    }
   }
 }
