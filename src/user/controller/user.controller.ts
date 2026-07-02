@@ -18,14 +18,18 @@ import { AuthGuard } from 'src/auth/auth.guard';
 import { TransformInterceptor } from 'src/transform/transform.interceptor';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { AuthenticatedAccount } from 'src/types/account.types';
+import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @Controller('user')
 @UseGuards(AuthGuard)
 @UseInterceptors(TransformInterceptor)
+@ApiBearerAuth()
 export class UserController {
   constructor(private readonly userService: UserService) { }
 
   @Get()
+  @ApiResponse({ status: 200, description: 'Accounts retrieved successfully' })
+  @ApiOperation({ summary: 'Get all accounts with pagination' })
   getAllUser(@Query() queryData: queryUserDto): any {
     return this.userService.getAllUser(queryData);
   }

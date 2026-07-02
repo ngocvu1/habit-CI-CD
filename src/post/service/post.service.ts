@@ -9,6 +9,7 @@ import { QueryPostDto } from '../dto/query-post.dto';
 import { UserRepository } from 'src/user/repository/user.repository';
 import { UpdatePostDto } from '../dto/update-post.dto';
 import { Comment } from 'src/comment/entities/comment.entity';
+import { Status } from '../types/status.enum';
 
 @Injectable()
 export class PostService {
@@ -21,7 +22,11 @@ export class PostService {
     ) { }
 
     async createPost(createPostDto: CreatePostDto, account: AuthenticatedAccount) {
-        const post = await this.postRepository.save({ userId: account.id, ...createPostDto });
+        let publishedAt!: Date | null;
+        if (createPostDto.status === Status.PUBLISHED) {
+            publishedAt = new Date();
+        }
+        const post = await this.postRepository.save({ userId: account.id, ...createPostDto, publishedAt: publishedAt });
 
         return post;
     }
@@ -63,7 +68,7 @@ export class PostService {
             await queryRunner.manager.softDelete(Comment, { postId: id })
 
             await queryRunner.commitTransaction();
-            await queryRunner.release();    
+            await queryRunner.release();
 
             return "deo biet noi gi chac duoc roi"
         } catch (err) {

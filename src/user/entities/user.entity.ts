@@ -1,3 +1,4 @@
+import { ApiProperty } from "@nestjs/swagger";
 import { Comment } from "src/comment/entities/comment.entity";
 import { Post } from "src/post/entities/post.entity";
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
@@ -5,6 +6,7 @@ import { Column, CreateDateColumn, DeleteDateColumn, Entity, Index, OneToMany, P
 @Entity('user')
 export class User {
     @PrimaryGeneratedColumn('uuid')
+    @ApiProperty({ example: 'uuid-123', description: 'ID UUID' })
     id: string;
 
     @Column()
