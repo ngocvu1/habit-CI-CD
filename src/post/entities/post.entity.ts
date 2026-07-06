@@ -19,11 +19,11 @@ export class Post {
     @ApiProperty({ example: 'hehehe' })
     title!: string;
 
-    @Column({
-        type: 'text',
-        nullable: true,
-    })
-    slug?: string | null;
+    // @Column({
+    //     type: 'text',
+    //     nullable: true,
+    // })
+    // slug?: string | null;
 
     @Column({
         type: 'text',

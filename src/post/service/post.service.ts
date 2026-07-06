@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreatePostDto } from '../dto/create-post.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Post } from '../entities/post.entity';
@@ -22,8 +22,9 @@ export class PostService {
     ) { }
 
     async createPost(createPostDto: CreatePostDto, account: AuthenticatedAccount) {
-        let publishedAt!: Date | null;
-        if (createPostDto.status === Status.PUBLISHED) {
+
+        let publishedAt: Date | null = null;
+        if (createPostDto.isDraft === false) {
             publishedAt = new Date();
         }
         const post = await this.postRepository.save({ userId: account.id, ...createPostDto, publishedAt: publishedAt });
@@ -32,7 +33,15 @@ export class PostService {
     }
 
     async getAllPost(quey: QueryPostDto) {
-        return await this.postRepo.findPostByQuery(quey);
+        const { items, totalItems } = await this.postRepo.findPostByQuery(quey);
+
+        const meta = {
+            page: quey.page,
+            limit: quey.limit,
+            totalItems,
+            totalPages: Math.ceil(totalItems / (quey.limit || 10)),
+        }
+        return { items, meta }
     }
     async getPostByUser(user: AuthenticatedAccount) {
         const userCheck = await this.userRepo.findUserById(user.id);
@@ -44,12 +53,37 @@ export class PostService {
 
     async updatePostById(data: UpdatePostDto, userId: string, id: string) {
         const userCheck = await this.userRepo.findUserByIdCheck(userId);
-        if (!userCheck) {
+        const postCheck = await this.postRepo.findById(id);
+        if (!postCheck) {
+            throw new NotFoundException('post not found')
+
+        }
+        if (userCheck?.id !== postCheck?.userId) {
             throw new NotFoundException('khong phai chinh chu xoa cai ? nha may a')
         }
-        return await this.postRepo.updatePostById(data, id);
-    }
 
+        if (data?.isDraft === false) {
+            if (postCheck?.status === Status.DRAFT) {
+                let publishedAt = new Date();
+                await this.postRepo.updatePostById(data, id, publishedAt, Status.PUBLISHED);
+                return await this.postRepo.findById(id)
+            } else if (postCheck?.status === Status.PUBLISHED) {
+                await this.postRepo.updatePostById(data, id);
+                return await this.postRepo.findById(id)
+            }
+        }
+
+        if (data?.isDraft === true) {
+            if (postCheck?.status === Status.DRAFT) {
+                await this.postRepo.updatePostById(data, id);
+                return await this.postRepo.findById(id)
+            } else if (postCheck?.status === Status.PUBLISHED) {
+                throw new BadRequestException('bai viet da duoc dang tai roi thang ngu')
+            }
+        }
+        await this.postRepo.updatePostById(data, id);
+        return await this.postRepo.findById(id)
+    }
 
     async deletePostById(userId: string, id: string) {
         const userCheck = await this.userRepo.findUserByIdCheck(userId);

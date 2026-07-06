@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Post } from "src/post/entities/post.entity";
-import { CreateDateColumn, DeleteDateColumn, Entity, Index, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, Index, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 @Entity('category')
 export class category {
@@ -8,6 +8,13 @@ export class category {
     @ApiProperty({ example: 'uuid-123', description: 'ID UUID' })
     id!: string;
 
+    @Column({ type: 'text', nullable: false })
+    @ApiProperty({ example: 'Category Name', description: 'Category Name' })
+    name!: string;
+
+    // @Column( { type: 'text', nullable: false })
+    // @ApiProperty({ example: 'category-name', description: 'Category Slug' })
+    // slug!: string;
 
     @Index()
     @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

@@ -7,10 +7,12 @@ import { PostService } from '../service/post.service';
 import { QueryPostDto } from '../dto/query-post.dto';
 import { UpdatePostDto } from '../dto/update-post.dto';
 import { TransformInterceptor } from 'src/transform/transform.interceptor';
+import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @UseGuards(AuthGuard)
 @UseInterceptors(TransformInterceptor)
 @Controller('post')
+@ApiBearerAuth()
 export class PostController {
     constructor(private readonly postService: PostService) { }
     // get
@@ -18,18 +20,25 @@ export class PostController {
     async getAllPost(@Query() QueryDto: QueryPostDto) {
         return this.postService.getAllPost(QueryDto);
     }
+
     @Get('/profile')
+    @ApiResponse({ status: 200, description: 'Posts retrieved successfully' })
+    @ApiOperation({ summary: 'Get all posts by user with pagination' })
     async getPostByUser(@CurrentUser() user: AuthenticatedAccount) {
         return this.postService.getPostByUser(user);
     }
     // post
     @Post()
+    @ApiResponse({ status: 201, description: 'Post created successfully' })
+    @ApiOperation({ summary: 'Create a new post' })
     async createPost(@Body() createPostDto: CreatePostDto,
         @CurrentUser() account: AuthenticatedAccount) {
         return this.postService.createPost(createPostDto, account);
     }
 
     @Patch('/update/:id')
+    @ApiResponse({ status: 200, description: 'Post updated successfully' })
+    @ApiOperation({ summary: 'Update a post by ID' })
     async updatePost(
         @CurrentUser('id') userId: string,
         @Body() data: UpdatePostDto,
@@ -39,6 +48,8 @@ export class PostController {
     }
 
     @Post('/delete/:id')
+    @ApiResponse({ status: 200, description: 'Post deleted successfully' })
+    @ApiOperation({ summary: 'Delete a post by ID' })
     async deletePost(
         @CurrentUser('id') userId: string,
         @Param('id') id: string

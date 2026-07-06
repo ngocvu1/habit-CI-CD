@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { Status } from '../types/status.enum';
+import { IsBoolean, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class CreatePostDto {
     @IsString()
@@ -13,12 +13,12 @@ export class CreatePostDto {
     @IsNotEmpty()
     @IsOptional()
     @ApiProperty()
-    content?: string | null;
+    content!: string;
 
-    @IsEnum(Status)
-    @IsNotEmpty()
+    @IsBoolean()
     @IsOptional()
-    @ApiProperty({ enum: Status })
-    status!: Status;
+    @Transform(({ value }) => value === 'true')
+    @ApiProperty({ default: true })
+    isDraft!: boolean;
 
 }
