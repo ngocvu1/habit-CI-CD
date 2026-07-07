@@ -56,7 +56,6 @@ export class PostRepository {
     }
 
     async updatePostById(data: UpdatePostDto, id: string, publishedAt?: Date, status?: Status) {
-
         return await this.postRepo.update({ id }, { title: data.title, content: data.content, publishedAt: publishedAt, status: status })
     }
 

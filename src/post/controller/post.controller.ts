@@ -27,6 +27,15 @@ export class PostController {
     async getPostByUser(@CurrentUser() user: AuthenticatedAccount) {
         return this.postService.getPostByUser(user);
     }
+    @Get('/detail/:id')
+    @ApiResponse({ status: 200, description: 'Posts retrieved successfully' })
+    @ApiOperation({ summary: 'Get all posts by user with pagination' })
+    async getPostById(
+        @CurrentUser() user: AuthenticatedAccount,
+        @Param('id') id: string
+    ) {
+        return this.postService.getPostById(user, id);
+    }
     // post
     @Post()
     @ApiResponse({ status: 201, description: 'Post created successfully' })
@@ -34,6 +43,23 @@ export class PostController {
     async createPost(@Body() createPostDto: CreatePostDto,
         @CurrentUser() account: AuthenticatedAccount) {
         return this.postService.createPost(createPostDto, account);
+    }
+
+    // post
+    @Post('/storage/:id')
+    @ApiResponse({ status: 201, description: 'Post storage successfully' })
+    @ApiOperation({ summary: 'storage  post' })
+    async storagePostById(@Param('id') id: string,
+        @CurrentUser('id') userId: string) {
+        return this.postService.storagePostById(userId, id);
+    }
+
+    @Post('/restore/:id')
+    @ApiResponse({ status: 201, description: 'Post restore successfully' })
+    @ApiOperation({ summary: 'restore  post' })
+    async restorePostById(@Param('id') id: string,
+        @CurrentUser('id') userId: string) {
+        return this.postService.restorePostById(userId, id);
     }
 
     @Patch('/update/:id')

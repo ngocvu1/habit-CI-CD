@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreatePostDto } from '../dto/create-post.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Post } from '../entities/post.entity';
@@ -49,6 +49,24 @@ export class PostService {
             throw new NotFoundException('user not found')
         }
         return await this.postRepo.findByUser(user.id);
+    }
+    async getPostById(user: AuthenticatedAccount, id: string) {
+        const userCheck = await this.userRepo.findUserById(user.id);
+        const post = await this.postRepo.findById(id);
+        if (!userCheck) {
+            throw new NotFoundException('user not found')
+        }
+        if (!post) {
+            throw new NotFoundException('post not found')
+        }
+        if (userCheck?.id !== post?.userId) {
+            if (post.status === Status.PUBLISHED) {
+                return await this.postRepo.findById(id);
+            } else {
+                throw new ForbiddenException('khong truy cap duoc')
+            }
+        }
+        return post;
     }
 
     async updatePostById(data: UpdatePostDto, userId: string, id: string) {
@@ -110,5 +128,32 @@ export class PostService {
             await queryRunner.release();
             throw err;
         }
+    }
+
+    async storagePostById(userId: string, id: string) {
+        const userCheck = await this.userRepo.findUserByIdCheck(userId);
+        const postCheck = await this.postRepo.findById(id);
+        if (!postCheck) {
+            throw new NotFoundException('post not found')
+        }
+        if (userCheck?.id !== postCheck?.userId) {
+            throw new NotFoundException('khong phai chinh chu lưu cai ? nha may a')
+        } if (postCheck.status === Status.ARCHIVED) {
+            throw new NotFoundException('lưu trữ rồi bố ơi, lạy bố')
+
+        }
+        await this.postRepository.update(id, { status: Status.ARCHIVED })
+        return await this.postRepo.findById(id)
+    }
+
+    async restorePostById(userId: string, id: string) {
+        const userCheck = await this.userRepo.findUserByIdCheck(userId);
+        const postCheck = await this.postRepo.findById(id);
+
+        if (userCheck?.id !== postCheck?.userId) {
+            throw new NotFoundException('khong phai chinh chu lưu cai ? nha may a')
+        }
+        await this.postRepository.update(id, { status: Status.DRAFT, deletedAt: null })
+        return await this.postRepo.findById(id)
     }
 }
