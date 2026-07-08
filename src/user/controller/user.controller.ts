@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  UseFilters,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
@@ -19,10 +20,12 @@ import { TransformInterceptor } from 'src/transform/transform.interceptor';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { AuthenticatedAccount } from 'src/types/account.types';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { GlobalHttpExceptionFilter } from 'src/filters/http-exception.filter';
 
 @Controller('user')
 @UseGuards(AuthGuard)
 @UseInterceptors(TransformInterceptor)
+@UseFilters(new GlobalHttpExceptionFilter)
 @ApiBearerAuth()
 export class UserController {
   constructor(private readonly userService: UserService) { }

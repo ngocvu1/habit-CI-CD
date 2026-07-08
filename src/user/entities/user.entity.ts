@@ -2,6 +2,7 @@ import { ApiProperty } from "@nestjs/swagger";
 import { Comment } from "src/comment/entities/comment.entity";
 import { Post } from "src/post/entities/post.entity";
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Role } from "../types/role.enum";
 
 @Entity('user')
 export class User {
@@ -20,6 +21,13 @@ export class User {
 
     @Column()
     password: string;
+
+    @Column({
+        type: 'enum',
+        enum: Role,
+        default: Role.USER,
+    })
+    role: Role
 
     @Index()
     @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

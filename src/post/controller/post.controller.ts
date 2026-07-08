@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { CreatePostDto } from '../dto/create-post.dto';
@@ -8,9 +8,11 @@ import { QueryPostDto } from '../dto/query-post.dto';
 import { UpdatePostDto } from '../dto/update-post.dto';
 import { TransformInterceptor } from 'src/transform/transform.interceptor';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { GlobalHttpExceptionFilter } from 'src/filters/http-exception.filter';
 
 @UseGuards(AuthGuard)
 @UseInterceptors(TransformInterceptor)
+@UseFilters(new GlobalHttpExceptionFilter)
 @Controller('post')
 @ApiBearerAuth()
 export class PostController {

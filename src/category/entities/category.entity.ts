@@ -8,13 +8,13 @@ export class category {
     @ApiProperty({ example: 'uuid-123', description: 'ID UUID' })
     id!: string;
 
-    @Column({ type: 'text', nullable: false })
+    @Column({ type: 'text' })
     @ApiProperty({ example: 'Category Name', description: 'Category Name' })
     name!: string;
 
-    // @Column( { type: 'text', nullable: false })
-    // @ApiProperty({ example: 'category-name', description: 'Category Slug' })
-    // slug!: string;
+    @Column({ type: 'text' })
+    @ApiProperty({ example: 'category-Description', description: 'Category Description' })
+    description?: string;
 
     @Index()
     @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
