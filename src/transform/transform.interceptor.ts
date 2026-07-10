@@ -4,9 +4,6 @@ import { map, Observable } from 'rxjs';
 @Injectable()
 export class TransformInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    const request = context.switchToHttp().getRequest();
-    console.log(`duong dan: ${request.url}`);
-    const now = Date.now();
 
     return next.handle().pipe(
       map((data) => ({

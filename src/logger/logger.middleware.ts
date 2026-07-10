@@ -5,7 +5,6 @@ import { Request, Response } from 'express';
 export class LoggerMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: () => void) {
     const { method, originalUrl } = req;
-
     res.on('finish', () => {
 
       console.log(`${method}${originalUrl}`)

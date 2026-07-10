@@ -122,7 +122,7 @@ export class PostService {
             await queryRunner.commitTransaction();
             await queryRunner.release();
 
-            return "deo biet noi gi chac duoc roi"
+            return ;
         } catch (err) {
             await queryRunner.rollbackTransaction();
             await queryRunner.release();
