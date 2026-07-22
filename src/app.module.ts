@@ -8,10 +8,11 @@ import { PostModule } from './post/post.module';
 import { CommentModule } from './comment/comment.module';
 import { CategoryModule } from './category/category.module';
 import { PermissionModule } from './permission/permission.module';
+import { RedisModule } from './redis/redis.module';
 
 @Module({
   imports: [UserModule, AuthModule,
-    ConfigModule.forRoot(),
+    ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.DB_HOST || 'localhost',
@@ -25,7 +26,8 @@ import { PermissionModule } from './permission/permission.module';
     PostModule,
     CommentModule,
     CategoryModule,
-    PermissionModule
+    PermissionModule,
+    RedisModule
   ],
   controllers: [],
   providers: [],

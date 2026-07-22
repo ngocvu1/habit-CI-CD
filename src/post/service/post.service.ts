@@ -10,6 +10,7 @@ import { UserRepository } from 'src/user/repository/user.repository';
 import { UpdatePostDto } from '../dto/update-post.dto';
 import { Comment } from 'src/comment/entities/comment.entity';
 import { Status } from '../types/status.enum';
+import { RedisService } from 'src/redis/redis.service';
 
 @Injectable()
 export class PostService {
@@ -18,7 +19,8 @@ export class PostService {
         private readonly postRepository: Repository<Post>,
         private readonly postRepo: PostRepository,
         private readonly userRepo: UserRepository,
-        private readonly dataSource: DataSource
+        private readonly dataSource: DataSource,
+        private readonly redisService: RedisService
     ) { }
 
     async createPost(createPostDto: CreatePostDto, account: AuthenticatedAccount) {
@@ -33,7 +35,17 @@ export class PostService {
     }
 
     async getAllPost(quey: QueryPostDto) {
+        const cacheKey = `GetAllPost`;
+
+        const cachedData = await this.redisService.get(cacheKey);
+
+        if (cachedData) {
+            console.log(`⚡ [CACHE HIT] Lấy bài viết từ Redis`);
+            return JSON.parse(cachedData);
+        }
         const { items, totalItems } = await this.postRepo.findPostByQuery(quey);
+
+        await this.redisService.set(cacheKey, JSON.stringify(items), 300);
 
         const meta = {
             page: quey.page,
@@ -51,7 +63,19 @@ export class PostService {
         return await this.postRepo.findByUser(user.id);
     }
     async getPostById(user: AuthenticatedAccount, id: string) {
+        console.log("hehhe");
+
+        const cacheKey = `Get Post by ${id}`;
+
+        const cachedData = await this.redisService.get(cacheKey);
+
+        if (cachedData) {
+            console.log(`⚡ [CACHE HIT] Lấy bài viết từ Redis`);
+            return JSON.parse(cachedData);
+        }
+
         const userCheck = await this.userRepo.findUserById(user.id);
+
         const post = await this.postRepo.findById(id);
         if (!userCheck) {
             throw new NotFoundException('user not found')
@@ -66,6 +90,7 @@ export class PostService {
                 throw new ForbiddenException('khong truy cap duoc')
             }
         }
+        await this.redisService.set(cacheKey, JSON.stringify(post), 300);
         return post;
     }
 
@@ -122,7 +147,7 @@ export class PostService {
             await queryRunner.commitTransaction();
             await queryRunner.release();
 
-            return ;
+            return;
         } catch (err) {
             await queryRunner.rollbackTransaction();
             await queryRunner.release();
