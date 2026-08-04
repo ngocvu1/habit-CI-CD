@@ -5,16 +5,16 @@ import { Column, CreateDateColumn, DeleteDateColumn, Entity, Index, ManyToMany, 
 @Entity('comment')
 export class Comment {
     @PrimaryGeneratedColumn('uuid')
-    id: string;
+    id!: string;
 
     @Column()
     content!: string;
 
     @Column()
-    userId: string;
+    userId!: string;
 
     @Column()
-    postId: string;
+    postId!: string;
 
     @Index()
     @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
@@ -27,9 +27,9 @@ export class Comment {
     deletedAt?: Date | null;
 
     @ManyToOne(() => Post, post => post.comment)
-    post: Post[];
+    post!: Post[];
 
     @ManyToOne(() => User, user => user.comment)
-    user: User[];
+    user!: User;
 
 }

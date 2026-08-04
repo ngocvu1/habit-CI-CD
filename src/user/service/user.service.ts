@@ -7,12 +7,15 @@ import { DataSource } from 'typeorm';
 import { User } from '../entities/user.entity';
 import { Post } from 'src/post/entities/post.entity';
 import { Comment } from 'src/comment/entities/comment.entity';
+import { RedisService } from 'src/redis/redis.service';
+import { REDIS_KEYS } from '../types/redis-keys.constant';
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly userRepo: UserRepository,
     private readonly dataSource: DataSource,
+    private readonly redisService: RedisService,
     // private readonly postRepo: PostRepository,
     // private readonly commentRepo: CommentRepository
   ) { }
@@ -25,12 +28,22 @@ export class UserService {
     return await this.userRepo.findUser(username);
   }
   async getUserById(id: string) {
-    const userByid = await this.userRepo.findUserById(id);
-    if (!userByid) {
-      throw new NotFoundException('user not found');
-    } else {
-      return userByid;
+    const cacheKey = REDIS_KEYS.USER_PROFILE(id);
+    const cachedProfile = await this.redisService.get(cacheKey);
+    if (cachedProfile) {
+      console.log(`⚡ [CACHE HIT] Lấy profile user [${id}] từ Redis`);
+      return JSON.parse(cachedProfile);
     }
+    console.log(`🐢 [CACHE MISS] Truy vấn DB lấy profile user [${id}]...`);
+    const user = await this.userRepo.findUserById(id);
+    if (!user) {
+      throw new NotFoundException('user not found');
+    }
+    const { password, ...safeProfile } = user;
+
+    await this.redisService.set(cacheKey, JSON.stringify(safeProfile), 3600);
+
+    return safeProfile;
   }
   async getAllUser(queryDto: queryUserDto) {
     const { items, totalItems } = await this.userRepo.findUserByFilter(queryDto);

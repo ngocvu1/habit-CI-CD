@@ -6,25 +6,33 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
+import { UserService } from 'src/user/service/user.service';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private readonly jwtSevice: JwtService) { }
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly userService: UserService,
+  ) { }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
     const token = this.extractTokenFromHeader(request);
     if (!token) {
-      throw new UnauthorizedException();
+      throw new UnauthorizedException('Token không tồn tại');
     }
     try {
-      const payload = await this.jwtSevice.verifyAsync(token);
-      request['user'] = {
-        id: payload.id,
-        username: payload.username,
-      };
-    } catch {
-      throw new UnauthorizedException();
+      const payload = await this.jwtService.verifyAsync(token);
+
+      const user = await this.userService.getUserById(payload.id);
+
+      if (!user) {
+        throw new UnauthorizedException('Tài khoản không hợp lệ');
+      }
+      request['user'] = user;
+
+    } catch (error) {
+      throw new UnauthorizedException('Token không hợp lệ hoặc đã hết hạn');
     }
 
     return true;

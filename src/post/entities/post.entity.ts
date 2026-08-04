@@ -61,11 +61,11 @@ export class Post {
     deletedAt?: Date | null;
 
     @ManyToOne(() => User, user => user.posts)
-    user: User;
+    user!: User;
 
     @OneToMany(() => Comment, comment => comment.post)
-    comment: Comment[];
+    comment!: Comment[];
 
     @ManyToOne(() => category, category => category.posts)
-    category: category;
+    category!: category;
 }

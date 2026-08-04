@@ -8,26 +8,26 @@ import { Role } from "../types/role.enum";
 export class User {
     @PrimaryGeneratedColumn('uuid')
     @ApiProperty({ example: 'uuid-123', description: 'ID UUID' })
-    id: string;
+    id!: string;
 
     @Column()
-    fullname: string;
+    fullname!: string;
 
     @Column()
-    age: number;
+    age!: number;
 
     @Column()
-    username: string;
+    username!: string;
 
     @Column()
-    password: string;
+    password!: string;
 
     @Column({
         type: 'enum',
         enum: Role,
         default: Role.USER,
     })
-    role: Role
+    role!: Role
 
     @Index()
     @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
@@ -40,9 +40,9 @@ export class User {
     deletedAt?: Date | null;
 
     @OneToMany(() => Post, post => post.user)
-    posts: Post[];
+    posts!: Post[];
 
     @OneToMany(() => Comment, comment => comment.user)
-    comment: Comment[];
+    comment!: Comment[];
 
 }

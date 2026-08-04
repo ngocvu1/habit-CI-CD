@@ -63,9 +63,9 @@ export class PostService {
         return await this.postRepo.findByUser(user.id);
     }
     async getPostById(user: AuthenticatedAccount, id: string) {
-        console.log("hehhe");
+        console.log("vcl12 sssssssssss3");
 
-        const cacheKey = `Get Post by ${id}`;
+        const cacheKey = `web:post:${id}`;
 
         const cachedData = await this.redisService.get(cacheKey);
 

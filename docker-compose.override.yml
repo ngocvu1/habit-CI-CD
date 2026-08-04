@@ -1,7 +1,8 @@
 services:
   api:
     build:
-      target: builder
+      context: .
+      target: development  # <--- Đổi thành development
     volumes:
       - .:/app
       - /app/node_modules
