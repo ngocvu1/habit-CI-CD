@@ -9,6 +9,7 @@ import { UpdatePostDto } from '../dto/update-post.dto';
 import { TransformInterceptor } from 'src/transform/transform.interceptor';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { GlobalHttpExceptionFilter } from 'src/filters/http-exception.filter';
+import { RateLimiterGuard } from 'src/redis/RateLimiterGuard';
 
 @UseGuards(AuthGuard)
 @UseInterceptors(TransformInterceptor)
@@ -24,6 +25,7 @@ export class PostController {
     }
 
     @Get('/profile')
+    @UseGuards(RateLimiterGuard)
     @ApiResponse({ status: 200, description: 'Posts retrieved successfully' })
     @ApiOperation({ summary: 'Get all posts by user with pagination' })
     async getPostByUser(@CurrentUser() user: AuthenticatedAccount) {

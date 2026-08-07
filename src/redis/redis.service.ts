@@ -83,6 +83,25 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
         }
     }
 
+    /**
+    * Tăng giá trị của một key lên 1 unit (Atomic Increment)
+    * Nếu key chưa tồn tại, Redis sẽ tự khởi tạo key đó = 0 rồi tăng lên 1.
+    * @param key Tên key trong Redis
+    * @returns Số đếm sau khi đã tăng (Number)
+    */
+    async incr(key: string): Promise<number> {
+        return await this.pubClient.incr(key);
+    }
+
+    /**
+  * Đặt thời gian hết hạn (TTL) cho một key đã tồn tại
+  * @param key Tên key trong Redis
+  * @param seconds Thời gian sống tính bằng Giây
+  * @returns 1 nếu cài đặt thành công, 0 nếu key không tồn tại
+  */
+    async expire(key: string, seconds: number): Promise<number> {
+        return await this.pubClient.expire(key, seconds);
+    }
     async get(key: string): Promise<string | null> {
         return this.pubClient.get(key);
     }
