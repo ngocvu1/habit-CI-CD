@@ -27,7 +27,7 @@ export class PostController {
     @Get('/profile')
     @UseGuards(RateLimiterGuard)
     @ApiResponse({ status: 200, description: 'Posts retrieved successfully' })
-    @ApiOperation({ summary: 'Get all posts by user with pagination' })
+    @ApiOperation({ summary: 'Get all posts by user with pagination' }) 
     async getPostByUser(@CurrentUser() user: AuthenticatedAccount) {
         return this.postService.getPostByUser(user);
     }
