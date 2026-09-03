@@ -21,4 +21,9 @@ export default class registerDto {
   @IsOptional()
   @ApiProperty()
   password!: string;
+
+  @IsString()
+  @IsOptional()
+  @ApiProperty()
+  email!: string;
 }

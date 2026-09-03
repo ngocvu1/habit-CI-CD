@@ -10,6 +10,9 @@ export class User {
     @ApiProperty({ example: 'uuid-123', description: 'ID UUID' })
     id!: string;
 
+    @Column({ nullable: true })
+    email!: string;
+
     @Column()
     fullname!: string;
 

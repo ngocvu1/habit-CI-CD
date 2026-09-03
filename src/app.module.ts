@@ -10,6 +10,7 @@ import { CategoryModule } from './category/category.module';
 import { PermissionModule } from './permission/permission.module';
 import { RedisModule } from './redis/redis.module';
 
+
 @Module({
   imports: [UserModule, AuthModule,
     ConfigModule.forRoot({ isGlobal: true }),
@@ -27,7 +28,7 @@ import { RedisModule } from './redis/redis.module';
     CommentModule,
     CategoryModule,
     PermissionModule,
-    RedisModule
+    RedisModule,
   ],
   controllers: [],
   providers: [],

@@ -1,17 +1,19 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import loginDto from '../dto/login.dto';
 import registerDto from '../dto/register.dto';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { UserService } from 'src/user/service/user.service';
+import { ClientProxy } from '@nestjs/microservices';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-    private readonly userService: UserService
+    private readonly userService: UserService,
+    @Inject('EMAIL_SERVICE') private readonly rabbitClient: ClientProxy,
   ) { }
 
   async registerUser(data: registerDto): Promise<any> {
@@ -28,8 +30,13 @@ export class AuthService {
       age: data.age,
       username: data.username,
       password: hashPassword,
+      email: data.email,
     });
     const newUser = await this.userService.createUser(dataSave);
+    this.rabbitClient.emit('user_registered', {
+      email: newUser.email,
+      fullname: newUser.fullname,
+    });
     return newUser;
   }
 
