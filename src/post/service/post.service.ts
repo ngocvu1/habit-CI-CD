@@ -56,6 +56,7 @@ export class PostService {
         return { items, meta }
     }
     async getPostByUser(user: AuthenticatedAccount) {
+        
         const userCheck = await this.userRepo.findUserById(user.id);
         if (!userCheck) {
             throw new NotFoundException('user not found')

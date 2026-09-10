@@ -3,7 +3,7 @@ import { CommentService } from '../service/comment.service';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { AuthenticatedAccount } from 'src/types/account.types';
 import createCommentDto from '../dto/create-comment.dto';
-import { AuthGuard } from 'src/auth/auth.guard';
+import { AuthGuard } from 'src/auth/guards/auth.guard';
 import { TransformInterceptor } from 'src/transform/transform.interceptor';
 
 @Controller('comment')

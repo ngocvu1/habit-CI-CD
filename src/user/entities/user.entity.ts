@@ -30,7 +30,7 @@ export class User {
         enum: Role,
         default: Role.USER,
     })
-    role!: Role
+    roles!: Role
 
     @Index()
     @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

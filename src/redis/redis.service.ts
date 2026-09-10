@@ -113,6 +113,20 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     async exists(key: string): Promise<number> {
         return this.pubClient.exists(key);
     }
+    async delByPattern(pattern: string): Promise<void> {
+        const stream = this.pubClient.scanStream({
+            match: pattern,
+            count: 100,
+        });
+
+        stream.on('data', (keys: string[]) => {
+            if (keys.length) {
+                const pipeline = this.pubClient.pipeline();
+                keys.forEach((key) => pipeline.del(key));
+                pipeline.exec();
+            }
+        });
+    }
 
     // Online status
     async setOnlineStatus(accountId: string, ttl = 300): Promise<void> {

@@ -23,14 +23,24 @@ export class UserRepository {
 
         return user;
     }
-    async findUserById(
-        id: string,
-    ): Promise<User | null> {
+    async findUserById(id: string): Promise<User | null> {
         return await this.userRepo.findOne({
             where: { id },
-            select: { 'id': true, 'fullname': true, 'age': true, 'posts': { id: true, title: true, content: true } },
-            relations: { posts: true },
-        })
+            select: {
+                id: true,
+                fullname: true,
+                age: true,
+                roles: true,
+                posts: {
+                    id: true,
+                    title: true,
+                    content: true,
+                },
+            },
+            relations: {
+                posts: true,
+            },
+        });
     }
     async findUserByIdCheck(
         id: string,

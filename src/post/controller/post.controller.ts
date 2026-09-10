@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
-import { AuthGuard } from 'src/auth/auth.guard';
+import { AuthGuard } from 'src/auth/guards/auth.guard';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { CreatePostDto } from '../dto/create-post.dto';
 import { AuthenticatedAccount } from 'src/types/account.types';
@@ -10,8 +10,11 @@ import { TransformInterceptor } from 'src/transform/transform.interceptor';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { GlobalHttpExceptionFilter } from 'src/filters/http-exception.filter';
 import { RateLimiterGuard } from 'src/redis/RateLimiterGuard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/decorators/roles.decorator';
+import { Role } from 'src/user/types/role.enum';
 
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, RolesGuard)
 @UseInterceptors(TransformInterceptor)
 @UseFilters(new GlobalHttpExceptionFilter)
 @Controller('post')
@@ -23,11 +26,11 @@ export class PostController {
     async getAllPost(@Query() QueryDto: QueryPostDto) {
         return this.postService.getAllPost(QueryDto);
     }
-
+    @Roles(Role.ADMIN)
     @Get('/profile')
     @UseGuards(RateLimiterGuard)
     @ApiResponse({ status: 200, description: 'Posts retrieved successfully' })
-    @ApiOperation({ summary: 'Get all posts by user with pagination' }) 
+    @ApiOperation({ summary: 'Get all posts by user with pagination' })
     async getPostByUser(@CurrentUser() user: AuthenticatedAccount) {
         return this.postService.getPostByUser(user);
     }

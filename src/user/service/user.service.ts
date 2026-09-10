@@ -31,10 +31,8 @@ export class UserService {
     const cacheKey = REDIS_KEYS.USER_PROFILE(id);
     const cachedProfile = await this.redisService.get(cacheKey);
     if (cachedProfile) {
-      console.log(`⚡ [CACHE HIT] Lấy profile user [${id}] từ Redis`);
       return JSON.parse(cachedProfile);
     }
-    console.log(`🐢 [CACHE MISS] Truy vấn DB lấy profile user [${id}]...`);
     const user = await this.userRepo.findUserById(id);
     if (!user) {
       throw new NotFoundException('user not found');
