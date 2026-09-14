@@ -99,7 +99,8 @@ export class UserService {
   }
 
   async restoreUserById(userId: string, id: string) {
-    
+  
+    const vu = 'test CI/CD12345';
     const user = await this.userRepo.findUserByIdCheck(id);
     if (!user) {
       throw new NotFoundException('user not found')
