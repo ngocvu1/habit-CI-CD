@@ -4,6 +4,8 @@ dist
 .gitignore
 Dockerfile
 docker-compose.yml
+docker-compose.override.yml
+.gitlab-ci.yml
 .env
 .env.dev
 .env.prod

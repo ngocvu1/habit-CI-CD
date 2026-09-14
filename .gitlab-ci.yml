@@ -1,0 +1,20 @@
+# Định nghĩa các Stage theo thứ tự
+stages:
+  - test
+  - build
+
+# Job 1: Chạy kiểm thử ở Stage Test
+job_test_code:
+  stage: test
+  image: node:20-alpine
+  script:
+    - echo "=== DANG CHAY KIEM THU CODE ==="
+    - node -v
+    - npm -v
+
+# Job 2: Giả lập Build Docker ở Stage Build
+job_build_docker:
+  stage: build
+  script:
+    - echo "=== DANG GIA LAP BUILD DOCKER IMAGE ==="
+    - echo "Build hoàn tất thành công!"

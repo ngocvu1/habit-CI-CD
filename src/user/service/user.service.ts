@@ -37,7 +37,7 @@ export class UserService {
     if (!user) {
       throw new NotFoundException('user not found');
     }
-    const { password, ...safeProfile } = user;
+    const { password, ...safeProfile } = user; 
 
     await this.redisService.set(cacheKey, JSON.stringify(safeProfile), 3600);
 
@@ -99,6 +99,7 @@ export class UserService {
   }
 
   async restoreUserById(userId: string, id: string) {
+    
     const user = await this.userRepo.findUserByIdCheck(id);
     if (!user) {
       throw new NotFoundException('user not found')
